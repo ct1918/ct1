@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浪漫记忆 - CT & ZYQ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(rgba(255, 240, 245, 0.9), rgba(255, 240, 245, 0.9)), 
+                        url('https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+            background-size: cover;
+            color: #5a3d5c;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            text-align: center;
+            padding: 30px 0;
+            position: relative;
+        }
+        
+        .header-title {
+            font-size: 4.5rem;
+            color: #d81b60;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: #8e24aa;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+        
+        /* 音乐播放器 */
+        .music-player {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            padding: 10px 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid #f48fb1;
+        }
+        
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .music-btn {
+            background: #f48fb1;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .music-btn:hover {
+            background: #d81b60;
+            transform: scale(1.1);
+        }
+        
+        .music-upload {
+            display: none;
+        }
+        
+        .upload-label {
+            background: #ba68c8;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-label:hover {
+            background: #8e24aa;
+        }
+        
+        /* 主内容区域 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 情书模块 */
+        .love-letter-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 2px solid #f8bbd9;
+            transition: all 0.3s ease;
+        }
+        
+        .love-letter-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #d81b60;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f8bbd9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1.5rem;
+        }
+        
+        .love-letter-btn {
+            background: linear-gradient(135deg, #f48fb1, #d81b60);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        .love-letter-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(216, 27, 96, 0.3);
+        }
+        
+        /* 情书模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8rem;
+            color: #d81b60;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        
+        .letter-title {
+            font-size: 2.2rem;
+            color: #d81b60;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .letter-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #5a3d5c;
+        }
+        
+        .letter-signature {
+            text-align: right;
+            font-style: italic;
+            margin-top: 30px;
+            font-size: 1.3rem;
+            color: #8e24aa;
+        }
+        
+        /* 时间轴模块 */
+        .timeline-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 2px solid #f8bbd9;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .timeline-btn {
+            background: linear-gradient(135deg, #f48fb1, #d81b60);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        .timeline-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(216, 27, 96, 0.3);
+        }
+        
+        /* 时间轴模态框样式 */
+        .timeline-modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .timeline-title {
+            font-size: 2.2rem;
+            color: #d81b60;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        /* 时间轴样式 */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #f48fb1;
+            border-radius: 2px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #d81b60;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #f48fb1;
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            color: #8e24aa;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        
+        .timeline-event {
+            color: #5a3d5c;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        
+        /* 相识墙模块 - 修改为与情书模块相同的样式 */
+        .time-wall {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 2px solid #f8bbd9;
+            transition: all 0.3s ease;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .time-wall:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .time-wall-title {
+            font-size: 1.8rem;
+            color: #d81b60;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f8bbd9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .time-wall-title i {
+            font-size: 1.5rem;
+        }
+        
+        .time-wall-subtitle {
+            font-size: 1.3rem;
+            color: #8e24aa;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .time-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .time-unit {
+            background: linear-gradient(135deg, #f8bbd9, #f48fb1);
+            border-radius: 15px;
+            padding: 20px 15px;
+            min-width: 150px;
+            border: 1px solid #f48fb1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .time-unit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(216, 27, 96, 0.2);
+        }
+        
+        .time-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #d81b60;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .time-label {
+            font-size: 1.2rem;
+            color: #8e24aa;
+            font-weight: 500;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 3.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.3rem;
+            }
+            
+            .time-unit {
+                min-width: 120px;
+            }
+            
+            .time-value {
+                font-size: 2.5rem;
+            }
+            
+            .music-player {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 0 auto 20px;
+                width: fit-content;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: 2.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .time-unit {
+                min-width: 100px;
+                padding: 15px 10px;
+            }
+            
+            .time-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐播放器 -->
+    <div class="music-player">
+        <div class="music-controls">
+            <button id="playBtn" class="music-btn">
+                <i class="fas fa-pause"></i>
+            </button>
+            <span>背景音乐</span>
+        </div>
+        
+        <input type="file" id="musicUpload" class="music-upload" accept="audio/*">
+        <label for="musicUpload" class="upload-label">
+            <i class="fas fa-upload"></i> 导入音乐
+        </label>
+        
+        <audio id="backgroundMusic" loop>
+            <source src="https://assets.mixkit.co/music/preview/mixkit-loving-you-117.mp3" type="audio/mpeg">
+            您的浏览器不支持音频元素
+        </audio>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1 class="header-title">我们的记忆时光馆</h1>
+            <p class="subtitle">记录每一个美好瞬间</p>
+        </header>
+        
+        <main>
+            <div class="content-grid">
+                <!-- 情书模块 -->
+                <section class="love-letter-section">
+                    <h2 class="section-title"><i class="fas fa-heart"></i> 一封情书</h2>
+                    <button id="openLetterBtn" class="love-letter-btn">开启我们的情书</button>
+                </section>
+                
+                <!-- 时间轴模块 -->
+                <section class="timeline-section">
+                    <h2 class="section-title"><i class="fas fa-history"></i> 我们的时间轴</h2>
+                    <button id="timelineToggle" class="timeline-btn">展开我们的时间轴</button>
+                </section>
+            </div>
+            
+            <!-- 相识墙模块 -->
+            <section class="time-wall">
+                <h2 class="time-wall-title"><i class="fas fa-clock"></i> 相识墙</h2>
+                <p class="time-wall-subtitle">CT和ZYQ已经相识</p>
+                
+                <div class="time-container">
+                    <div class="time-unit">
+                        <div id="days" class="time-value">0</div>
+                        <div class="time-label">天</div>
+                    </div>
+                    
+                    <div class="time-unit">
+                        <div id="hours" class="time-value">0</div>
+                        <div class="time-label">小时</div>
+                    </div>
+                    
+                    <div class="time-unit">
+                        <div id="minutes" class="time-value">0</div>
+                        <div class="time-label">分钟</div>
+                    </div>
+                    
+                    <div class="time-unit">
+                        <div id="seconds" class="time-value">0</div>
+                        <div class="time-label">秒</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- 情书模态框 -->
+    <div id="letterModal" class="modal">
+        <div class="modal-content">
+            <button id="closeLetterModal" class="close-modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 class="letter-title">给ZYQ的一封信</h2>
+            <div class="letter-content">
+                <p>亲爱的ZYQ：</p>
+                <p>提笔写这封信时，我的心中充满了感激与幸福。从我们相遇的那刻起，我的世界就被你的光芒照亮。</p>
+                <p>还记得我们第一次见面吗？那是2023年3月15日，一个普通的春日午后，却因为你的出现而变得格外特别。你的笑容像春天的第一缕阳光，温暖而明媚，那一刻我就知道，我的生活将会因为有你而不同。</p>
+                <p>我们一起走过的每一天，都是我生命中最珍贵的记忆。从第一次共进晚餐时的紧张与期待，到第一次旅行时的欢乐与惊喜，每一个瞬间都深深印在我的心里。</p>
+                <p>我喜欢看你专注的样子，喜欢你笑起来的模样，喜欢我们在一起的每一刻。你的善良、你的坚强、你对生活的热爱，都让我深深地着迷。</p>
+                <p>我知道，爱情不仅仅是浪漫的瞬间，更是日常的陪伴与支持。我承诺，无论未来遇到什么挑战，我都会站在你的身边，陪你一起面对。我会尊重你的梦想，支持你的选择，珍惜我们之间的每一份情感。</p>
+                <p>感谢你走进我的生命，让我的世界变得更加完整。未来的路还很长，我希望能牵着你的手，一起看遍世间的风景，一起度过每一个平凡而珍贵的日子。</p>
+                <p>我爱你，不仅仅因为你是谁，更因为和你在一起时，我成为了更好的自己。</p>
+                <p>永远爱你的，</p>
+            </div>
+            <div class="letter-signature">CT</div>
+        </div>
+    </div>
+    
+    <!-- 时间轴模态框 -->
+    <div id="timelineModal" class="modal">
+        <div class="timeline-modal-content">
+            <button id="closeTimelineModal" class="close-modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 class="timeline-title">我们的时间轴</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">2023年3月15日</div>
+                    <div class="timeline-event">我们第一次相遇，在那个春日的午后，阳光正好</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2023年4月20日</div>
+                    <div class="timeline-event">第一次共进晚餐，聊了整整三个小时</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2023年5月30日</div>
+                    <div class="timeline-event">第一次一起旅行，去了美丽的西湖</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2023年7月7日</div>
+                    <div class="timeline-event">正式确认关系，开始了我们的恋爱旅程</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2023年10月1日</div>
+                    <div class="timeline-event">第一次见家长，紧张又幸福的一天</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2024年1月1日</div>
+                    <div class="timeline-event">一起跨年，许下新年愿望</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化变量
+        document.addEventListener('DOMContentLoaded', function() {
+            // 音乐播放控制
+            const musicPlayer = document.getElementById('backgroundMusic');
+            const playBtn = document.getElementById('playBtn');
+            const playIcon = playBtn.querySelector('i');
+            const musicUpload = document.getElementById('musicUpload');
+            
+            // 尝试自动播放音乐
+            musicPlayer.play().catch(error => {
+                console.log("自动播放被阻止，需要用户交互");
+                playIcon.className = 'fas fa-play';
+            });
+            
+            // 播放/暂停按钮事件
+            playBtn.addEventListener('click', function() {
+                if (musicPlayer.paused) {
+                    musicPlayer.play();
+                    playIcon.className = 'fas fa-pause';
+                } else {
+                    musicPlayer.pause();
+                    playIcon.className = 'fas fa-play';
+                }
+            });
+            
+            // 音乐上传功能
+            musicUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const objectURL = URL.createObjectURL(file);
+                    musicPlayer.src = objectURL;
+                    musicPlayer.play();
+                    playIcon.className = 'fas fa-pause';
+                }
+            });
+            
+            // 情书模态框控制
+            const openLetterBtn = document.getElementById('openLetterBtn');
+            const letterModal = document.getElementById('letterModal');
+            const closeLetterModal = document.getElementById('closeLetterModal');
+            
+            openLetterBtn.addEventListener('click', function() {
+                letterModal.style.display = 'flex';
+            });
+            
+            closeLetterModal.addEventListener('click', function() {
+                letterModal.style.display = 'none';
+            });
+            
+            // 点击情书模态框外部关闭
+            letterModal.addEventListener('click', function(e) {
+                if (e.target === letterModal) {
+                    letterModal.style.display = 'none';
+                }
+            });
+            
+            // 时间轴模态框控制
+            const timelineToggle = document.getElementById('timelineToggle');
+            const timelineModal = document.getElementById('timelineModal');
+            const closeTimelineModal = document.getElementById('closeTimelineModal');
+            
+            timelineToggle.addEventListener('click', function() {
+                timelineModal.style.display = 'flex';
+            });
+            
+            closeTimelineModal.addEventListener('click', function() {
+                timelineModal.style.display = 'none';
+            });
+            
+            // 点击时间轴模态框外部关闭
+            timelineModal.addEventListener('click', function(e) {
+                if (e.target === timelineModal) {
+                    timelineModal.style.display = 'none';
+                }
+            });
+            
+            // 相识时间计算器
+            function updateTimeTogether() {
+                // 设置相识开始日期 (这里设置为2023年3月15日，可以根据需要修改)
+                const startDate = new Date('2023-03-15T00:00:00');
+                const now = new Date();
+                
+                // 计算时间差（毫秒）
+                const diffMs = now - startDate;
+                
+                // 计算天数
+                const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                
+                // 计算剩余的小时、分钟、秒
+                const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+                
+                // 更新显示
+                document.getElementById('days').textContent = days;
+                document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+                document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+                document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+            }
+            
+            // 初始更新
+            updateTimeTogether();
+            
+            // 每秒更新一次
+            setInterval(updateTimeTogether, 1000);
+        });
+    </script>
+</body>
+</html>
